@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Lease, Two Ledgers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&family=Gaegu:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: 리스 회계와 물류 부동산 투자를 잇는 인턴 지원자 포트폴리오
+   IDEA IR 리포트형 분석 페이지. 계약 한 건이 임차인 장부와 매수자 장부를 동시에 움직임
+   PICTURE 연도별 현금 임대료 막대 위 K-IFRS 비용선과 US GAAP 정액선, 그 아래 민감도 표
+   COLOUR 흰 카드와 얼음빛 바탕, 잉크 #171C1F, 현금은 Rocket Blue, 회계비용은 Coupang Red, 상단 5색 띠
+   TYPE Afacad Flux(영문 제목) + Instrument Sans/Noto Sans KR(본문) + Spline Sans Mono(숫자)
+   LAYOUT 상단 고정 메뉴, 결론과 쿠팡 핵심수치, 계산기(입력 좌·결과 우), 10-K 대사, 운영 관점, 작업 노트 */
+:root{color-scheme:light;--bg:light-dark(#FBFCFF,#131D22);--low:light-dark(#EDF1F5,#171C1F);--card:light-dark(#FFFFFF,#0C1418);--ink:light-dark(#171C1F,#E8F2FA);--mute:light-dark(#3E484E,#BEC8CF);--line:light-dark(#BEC8CF,#3E484E);--blue:light-dark(#00709A,#2F9FD3);--blueC:light-dark(#E2F3FF,#004D67);--onBlueC:light-dark(#001E2B,#C2E8FF);--red:light-dark(#B42900,#F2694A);--redC:light-dark(#FFEDE9,#891D00);--ok:light-dark(#2E6B00,#9AD943)}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Instrument Sans","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Afacad Flux","Noto Sans KR",sans-serif;letter-spacing:-.02em;line-height:1.15;text-wrap:balance;margin:0}
+h2{font-size:clamp(21px,2.4vw,27px);margin-bottom:8px}
+p{margin:0 0 10px;max-width:72ch}
+a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(32px,4.5vw,56px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+.num,.mono{font-family:"Spline Sans Mono","Noto Sans KR",monospace;font-variant-numeric:tabular-nums}
+.num{white-space:nowrap}
+.scroll{overflow-x:auto}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+.stripe{display:grid;grid-template-columns:repeat(5,1fr);height:4px}
+.stripe i:nth-child(1){background:#894F24}.stripe i:nth-child(2){background:#E94B22}.stripe i:nth-child(3){background:#FAC000}.stripe i:nth-child(4){background:#80BC27}.stripe i:nth-child(5){background:#3DACDC}
+.nav-in{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px);min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;white-space:nowrap}
+.brand .div{width:1px;height:16px;background:var(--line)}
+.brand .bt{font:600 15px "Afacad Flux","Noto Sans KR",sans-serif;color:var(--ink)}
+.brand .bs{font-size:12px;color:var(--mute);font-weight:500}
+@media(max-width:600px){.brand .bs{display:none}}
+.links{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;font-weight:600}
+.links a{text-decoration:none;color:var(--mute);padding:6px 0}
+.links a:hover{color:var(--blue)}
+</style>
+<nav class="nav" aria-label="섹션 이동">
+ <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="nav-in">
+  <a class="brand" href="#top" aria-label="One Lease, Two Ledgers, 쿠팡 리스 분석 포트폴리오"><span class="bt">One Lease, Two Ledgers</span><span class="bs">리스 및 부동산 분석 포트폴리오: 임서경</span></a>
+ </div>
+</nav>
+
+<style>
+.hero{background:var(--card);border-bottom:1px solid var(--line)}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;align-items:end}
+.chip{display:inline-block;background:var(--blueC);color:var(--onBlueC);font-size:12px;font-weight:600;padding:4px 10px;border-radius:6px;margin-right:8px}
+.hero h1{font-size:clamp(36px,5vw,52px);margin:14px 0 14px}
+.sub{font:600 20px "Noto Sans KR",sans-serif;color:var(--mute);margin-bottom:14px}
+.lede{font-size:15px;line-height:1.7}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px}
+.kpi b{display:block;font:700 clamp(22px,2.6vw,28px) "Spline Sans Mono",monospace;letter-spacing:-.02em;color:var(--blue)}
+.kpi b.r{color:var(--red)}
+.kpi span{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="hero band" id="top">
+ <div class="wrap top">
+  <div>
+   <span class="chip">FY2025 Form 10-K Note 11</span><span class="small mute">서울대학교 영문학·경영학 전공 임서경</span>
+   <h1>One Lease, Two Ledgers</h1>
+   <p class="lede">동일한 물류센터 임대차 계약이 임차인 장부에서는 <b>리스부채</b>, 매수자 장부에서는 <b>자산가치의 근거</b>가 됩니다. 쿠팡의 10-K(사업보고서) 리스 주석을 통해 실제 규모를 확인했고, 계약 조건 하나가 서로 다른 두 장부를 어떻게 움직이는지 직접 계산하는 도구를 만들어보았습니다.</p>
+  </div>
+  <div class="kpis" aria-label="쿠팡 2025년 말 리스 핵심 수치">
+   <div class="kpi"><b class="num">$3,027M</b><span>운영리스 부채, 2025년 말</span></div>
+   <div class="kpi"><b class="num r">2.0배</b><span>사용권자산 4년간 증가 ($1,375M → $2,765M)</span></div>
+   <div class="kpi"><b class="num">5.9년</b><span>가중평균 잔여 리스기간</span></div>
+   <div class="kpi"><b class="num">6.74%</b><span>가중평균 할인율</span></div>
+  </div>
+ </div>
+</header>
+
+<style>
+.tabbar{position:sticky;top:60px;z-index:15;background:var(--card);border-bottom:1px solid var(--line)}
+.tabs{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px);display:flex;justify-content:center;gap:0}
+.tab{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;min-height:50px;padding:10px 12px;font:600 15px "Instrument Sans","Noto Sans KR",sans-serif;color:var(--mute);white-space:nowrap;text-align:center}
+.tab::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tc);flex:none}
+#t-calc{--tc:#E94B22;--td:#B42900;--tb:#FFEDE9}#t-filing{--tc:#FAC000;--td:#7A5C00;--tb:#FFF6CC}#t-notes{--tc:#80BC27;--td:#3C6300;--tb:#EEF6E0}
+.tab:hover{color:var(--td);border-color:transparent;background:color-mix(in srgb,var(--tb) 60%,transparent)}
+.tab[aria-selected=true]{color:var(--td);border-bottom-color:var(--tc);background:var(--tb)}
+
+.panel[hidden]{display:none}
+@media(max-width:600px){.tab{padding:10px 6px;font-size:13px;gap:6px}}
+</style>
+<div class="tabbar">
+ <div class="tabs" role="tablist" aria-label="분석 섹션">
+  <button type="button" class="tab" role="tab" id="t-calc" aria-controls="calc" aria-selected="true">Calculator</button>
+  <button type="button" class="tab" role="tab" id="t-filing" aria-controls="filing" aria-selected="false" tabindex="-1">10-K Reconciliation</button>
+  <button type="button" class="tab" role="tab" id="t-notes" aria-controls="notes" aria-selected="false" tabindex="-1">Build Notes</button>
+ </div>
+</div>
+
+
+<style>
+.calcband{background:var(--low)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+button{font:600 14px "Instrument Sans","Noto Sans KR",sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .12s,background .12s}
+button:hover{border-color:var(--blue)}
+button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.note{background:var(--card);border-left:3px solid var(--red);border-radius:0 6px 6px 0;padding:10px 14px;font-size:14px;margin-bottom:18px;max-width:none}
+.calc{display:grid;grid-template-columns:minmax(270px,330px) minmax(0,1fr);gap:20px;align-items:start}
+.inputs h3{font-size:16px;margin:2px 0 10px}
+.inputs label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 9px;font-size:14px}
+.inputs input{width:116px;font:500 16px "Spline Sans Mono",monospace;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:right}
+.inputs hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.eff{background:var(--blueC);color:var(--onBlueC);border-radius:6px;padding:9px 11px;font-size:13px;line-height:1.5;margin:4px 0 6px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px;margin-bottom:12px}
+.res div{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--line);border-radius:8px;padding:11px 13px}
+.res .t{border-top-color:var(--red)}.res .i{border-top-color:var(--blue)}
+.res b{display:block;font:700 clamp(19px,2.1vw,23px) "Spline Sans Mono",monospace;letter-spacing:-.02em}
+.res span{display:block;font-size:12.5px;color:var(--mute);line-height:1.4}
+.res em{display:block;font-style:normal;font-size:12.5px;font-weight:600;margin-top:6px;line-height:1.45}
+.res small{display:block;font-size:12px;opacity:.85;margin-top:1px}
+.eyebrow{font:700 14px "Instrument Sans",sans-serif;color:var(--blue);margin:0 0 4px}
+.ledger{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;align-items:baseline;background:var(--bg);border-left:3px solid var(--ink);border-radius:0 6px 6px 0;padding:12px 14px;margin:0 0 14px;font-size:14.5px;line-height:1.6}
+.ledger dt{font-weight:700;white-space:nowrap}
+.ledger dd{margin:0}
+.ledger .lt{color:var(--red)}.ledger .lb{color:var(--blue)}
+@media(max-width:600px){.ledger{grid-template-columns:minmax(0,1fr);gap:2px}.ledger dd{margin-bottom:8px}}
+.chartcard{padding:14px 16px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:0 0 6px}
+.legend i{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:middle;border-radius:2px}
+.fig{position:relative;min-height:280px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:12px "Instrument Sans","Noto Sans KR",sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:12px;padding:6px 9px;border-radius:6px;display:none;white-space:nowrap}
+.split{display:flex;height:20px;border-radius:5px;overflow:hidden;gap:2px;margin:6px 0}
+.split div{background:var(--blue);transition:width .22s}.split div+div{background:color-mix(in srgb,var(--blue) 28%,transparent)}
+.checks{list-style:none;padding:0;margin:10px 0 0;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 18px}
+.checks li::before{content:"✓ ";color:var(--ok);font-weight:700}
+.checks li.bad::before{content:"✗ ";color:var(--red)}
+.sens{margin-top:14px}
+.sens h3{font-size:17px;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--mute);font-weight:600;font-size:12px}
+.st th,.st td{text-align:center;border:1px solid var(--line);padding:7px 5px}
+.st th{background:var(--bg);color:var(--ink);font-weight:700;white-space:nowrap}
+.st td{cursor:pointer}
+.st td:hover{background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.st td.base{background:var(--blueC);color:var(--onBlueC);box-shadow:inset 0 0 0 2px var(--blue)}
+.st b{display:block;font:700 13px "Spline Sans Mono",monospace}
+.st small{display:block;font:11.5px "Spline Sans Mono",monospace;color:var(--mute)}
+.st td.base small{color:inherit}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
+@media(max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<style>
+.memo{background:#FFF6CC;border:1px solid #EBD27A;border-radius:6px;margin:0 0 14px;color:#3A3000;max-width:none}
+.memo summary{list-style:none;cursor:pointer;padding:9px 12px;font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:8px;min-height:40px}
+.memo summary::-webkit-details-marker{display:none}
+.memo .mm{font:700 19px "Gaegu",cursive;letter-spacing:.04em;color:#8A5A00;transform:rotate(-3deg);display:inline-block;margin-right:2px}
+.memo summary::before{content:"+";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:4px;background:#F2D46B;color:#3A3000;font:700 13px "Spline Sans Mono",monospace;flex:none}
+.memo[open] summary::before{content:"−"}
+.memo summary:focus-visible{outline:2px solid #B08A00;outline-offset:2px}
+.memo .mb{padding:0 14px 12px 38px;font-size:13.5px;line-height:1.65}
+.memo .mb p{margin:0 0 8px;max-width:none}
+.memo .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px;margin:8px 0}
+.memo .figs div{border-top:2px solid #D9B940;padding-top:5px}
+.memo .figs b{display:block;font:700 17px "Spline Sans Mono",monospace}
+.memo .figs span{font-size:12px}
+.memo .src{font-size:12px;opacity:.8}
+.note .ctx{display:inline-block;font-size:12px;font-weight:700;background:var(--blueC);color:var(--onBlueC);border-radius:4px;padding:1px 6px;margin-right:6px}
+</style>
+<section id="calc" class="band calcband panel" role="tabpanel" aria-labelledby="t-calc">
+ <div class="wrap">
+    <h2>How One Set of Lease Terms Moves Both Ledgers</h2>
+  <p class="mute">입력값은 시세가 아닌 계산용 예시를 기반으로 합니다.<br>기본 할인율만 쿠팡 10-K 가중평균값인 6.74%를 사용했습니다.<br>임대료는 매년 말에 지급하며, 사용권자산은 최초 리스부채와 같은 금액임을 가정하였습니다.</p>
+  <div class="presets" role="group" aria-label="예시 계약 선택">
+   <button type="button" data-p="long">Long-term Master Lease (10Y)</button>
+   <button type="button" data-p="short">3PL Short-term Lease (3Y)</button>
+   <button type="button" data-p="cold">Cold Storage Center (5Y)</button>
+  </div>
+  <p class="note" id="note"></p>
+  <details class="memo"><summary><span class="mm">MEMO</span>생산운영 전략에 따라 센터의 유형도 다르게 요구되는 점</summary><div class="mb"><p>「생산서비스운영」 수업 보고서에서 아마존 공급망을 분석했습니다. 아마존은 잘 팔리는 상품만 고객 근처 당일배송 거점에 두고, 나머지는 넓은 권역의 큰 센터에 모읍니다. 지역마다 다른 수요를 한데 묶으면 들쭉날쭉한 변동이 서로 상쇄되기 때문입니다(수요공동화).</p><p>이런 운영 방식이 센터의 입지와 크기를 정하고, 그게 임대료와 자산가치로 이어집니다.</p><div class="figs"><div><b>8개 권역</b><span>2023년 미국 물류망 재편</span></div><div><b>-$0.45+</b><span>상품 1개당 총서비스원가 절감</span></div><div><b>11분</b><span>당일배송 거점에서 집품부터 출하까지 평균</span></div><div><b>최대 25%</b><span>Sequoia 도입으로 기대한 처리시간 단축</span></div></div><p class="src">숫자 출처: 본인 보고서(아마존 공식 발표 인용)</p></div></details>
+  <div class="calc">
+   <form class="inputs card" id="f" autocomplete="off">
+    <h3>임대 조건</h3>
+    <label for="area">임대 면적 (평)<input id="area" type="number" min="100" max="200000" step="500"></label>
+    <label for="rent">평당 월 임대료 (원)<input id="rent" type="number" min="1000" max="200000" step="1000"></label>
+    <label for="rf">연간 Rent-Free (개월)<input id="rf" type="number" min="0" max="6" step="0.5"></label>
+    <p class="eff" id="eff"></p>
+    <hr>
+    <label for="term">잔여 임차기간 (년)<input id="term" type="number" min="1" max="20" step="1"></label>
+    <label for="esc">연 임대료 인상률 (%)<input id="esc" type="number" min="0" max="10" step="0.5"></label>
+    <label for="ibr">임차인 할인율 (%)<input id="ibr" type="number" min="0.5" max="20" step="0.01"></label>
+    <hr>
+    <label for="opex">임대인 운영비 부담 (%)<input id="opex" type="number" min="0" max="50" step="1"></label>
+    <label for="disc">투자자 요구수익률 (%)<input id="disc" type="number" min="0.5" max="20" step="0.25"></label>
+    <label for="cap">만기 매각 Cap rate (%)<input id="cap" type="number" min="1" max="15" step="0.25"></label>
+   </form>
+   <div>
+    <div class="res">
+     <div class="t"><b class="num" id="oL">-</b><span>임차인 최초 리스부채<small>K-IFRS 1116 기준</small></span></div>
+     <div class="t"><b class="num" id="oY">-</b><span>1년차 회계비용 vs 현금 임대료<small>단위: 억원</small></span><em id="oE"></em></div>
+     <div class="i"><b class="num" id="oV">-</b><span>매수자 관점 자산가치<small>계약 임대료 + 만기 매각가치</small></span><em class="num" id="oP"></em></div>
+     <div class="i"><b class="num" id="oG">-</b><span>매입 Cap rate<small>1년차 NOI ÷ 자산가치</small></span></div>
+    </div>
+    <div class="card chartcard">
+     <div class="ledger" id="say"></div>
+     <details class="memo"><summary><span class="mm">MEMO</span>비용 선이 두 가지인 이유</summary><div class="mb"><p>쿠팡처럼 US GAAP을 쓰면 운영리스 비용을 매년 같은 금액으로 잡습니다(점선).</p><p>K-IFRS 1116은 이자와 감가상각비를 따로 잡습니다. 이자는 남은 부채에 붙으니 부채가 큰 초반에 비용이 몰립니다(빨간 선). 10년을 다 더하면 두 방식의 총비용은 똑같습니다.</p></div></details>
+     <div class="legend"><span><i style="background:var(--blue)"></i>현금 임대료 (Rent-Free 반영)</span><span><i style="background:var(--red)"></i>K-IFRS 비용 (감가상각 + 이자)</span><span><i style="height:0;border-top:2px dashed var(--ink)"></i>US GAAP 운영리스 정액 비용</span></div>
+     <div class="fig"><svg id="sv" role="img" aria-label="연도별 현금 임대료와 회계비용 비교"></svg><div class="tip" id="tip"></div></div>
+     <p class="small mute" style="margin:8px 0 0">매수자 가치 구성: 남은 계약 임대료 몫 vs 만기 뒤 매각가정 몫</p>
+     <div class="split" aria-hidden="true" id="split"><div></div><div></div></div>
+     <p class="small" id="splitTxt" style="margin:0"></p>
+     <ul class="checks" id="chk"></ul>
+     <div style="margin-top:12px"><details class="memo"><summary><span class="mm">MEMO</span>확정 몫과 매각가정 몫</summary><div class="mb"><p>확정 몫은 남은 계약 기간에 받을 순임대료(NOI)를 지금 가치로 바꾼 금액입니다.</p><p>매각가정 몫은 만기에 건물을 판다고 치고, 그다음 해 NOI를 Cap rate로 나눠 구한 매각가를 지금 가치로 바꾼 금액입니다. 이 몫이 클수록 가격이 가정 하나에 크게 흔들립니다.</p></div></details></div>
+    </div>
+    <div class="card sens">
+     <h3>민감도 분석 (요구수익률 × 만기 Cap rate)</h3>
+     <p class="small mute">칸마다 위는 자산가치(억원), 아래는 평당 매매가(만원)입니다.<br>칸을 누르면 그 가정으로 다시 계산합니다.</p>
+     <details class="memo"><summary><span class="mm">MEMO</span>표 읽는 법</summary><div class="mb"><p>아래로 내려갈수록 요구수익률이, 오른쪽으로 갈수록 만기 Cap rate가 올라갑니다. 어느 쪽이든 오르면 가치는 떨어집니다.</p></div></details>
+     <div class="scroll"><table class="st" id="st"></table></div>
+    </div>
+    <details class="card"><summary>연도별 리스부채 상각표</summary><div class="scroll"><table id="amort"></table></div></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:6px}
+.two h3,.audit h3{font-size:17px;margin-bottom:8px}
+.row{display:grid;grid-template-columns:5.4em minmax(0,1fr) 4.4em;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.bar{height:16px;background:var(--blue);border-radius:0 4px 4px 0}
+.bar.r{background:var(--red)}
+.row .v{text-align:right}
+.audit{margin-top:18px}
+.audit th,.audit td{text-align:left;vertical-align:top}
+.audit td:last-child{font-weight:700;white-space:nowrap}
+.audit .ok{color:var(--ok)}.audit .fix{color:var(--red)}
+.audit td:first-child{font-weight:600;white-space:nowrap}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="filing" class="band panel" role="tabpanel" aria-labelledby="t-filing" hidden>
+ <div class="wrap">
+  <h2>Coupang’s Lease Payments: 54% Due Within Three Years</h2>
+  <p>2025년 10-K 기준 운영리스의 할인 전 지급 약정은 37.29억 달러입니다.<br>물류센터를 따로 보기보다는 총체적으로 살펴보았습니다.</p>
+  <p class="small" style="margin:-4px 0 14px;max-width:none;color:#6E787F">Note: Coupang reports under US GAAP, so its operating lease cost is recognized on a straight-line basis over the lease term.</p>
+  <div class="two">
+   <div class="card"><h3>연도별 운영리스 지급 약정 (백만 달러)</h3><div id="mat"></div></div>
+   <div class="card"><h3>운영리스 사용권자산 추이 (백만 달러, 연말)</h3><div id="rou"></div><p class="small mute" style="margin-top:10px">2025년 운영리스 비용 703, 현금 지급 624, 신규 사용권자산 869. 가중평균 할인율은 2024년 7.62%에서 6.74%로 하락.</p></div>
+  </div>
+  <div class="card audit">
+   <h3>10-K 원문 대사 기록</h3>
+   <p class="small mute">AI가 먼저 뽑은 값을 SEC 원문과 한 줄씩 대조한 기록. 합계 검산 세 줄은 페이지가 열릴 때마다 다시 계산함.</p>
+   <div class="scroll"><table>
+    <thead><tr><th>확인 항목</th><th>AI 초기 추출</th><th>10-K 원문 확인</th><th>결과</th></tr></thead>
+    <tbody id="audit"></tbody>
+   </table></div>
+  </div>
+  <p style="margin-top:16px">매수자 눈으로 보면 이 만기 구조가 다르게 읽힐 수 있습니다. 잔여기간이 짧아질수록 확정 임대료 비중은 줄고 재임대 가정 비중이 커집니다. 쿠팡 임차 센터가 매각 시장에 나올 때 매수자가 들여다보는 것도 결국 이 구조입니다.<br>이 차이는 <a href="#calc">Calculator 탭</a>에서 'Long-term Master Lease'와 '3PL Short-term Lease'를 번갈아 누르면서 확인해볼 수 있습니다.</p>
+  <div style="margin-top:12px"><details class="memo"><summary><span class="mm">MEMO</span>시장 맥락</summary><div class="mb"><p>CBRE 리서치에 따르면 2026년 1분기 수도권에서 새로 맺은 물류 임차의 65%가 3PL과 이커머스 몫이었습니다.</p><p>쿠팡은 FBA와 닮은 로켓그로스로 외부 판매자 물량까지 맡습니다. 쿠팡이 빌린 센터가 자사 창고를 넘어 판매자들이 함께 쓰는 인프라가 된 것입니다.</p><p>CBRE코리아가 쿠팡 목천물류센터 매각자문을 맡았다는 보도도 있습니다. 쿠팡의 리스 구조가 매각 시장과 맞닿아 있다는 뜻입니다.</p></div></details></div>
+ </div>
+</section>
+
+<style>
+.rows{display:grid;grid-template-columns:230px minmax(0,1fr);margin:0 0 8px;font-size:13.5px;line-height:1.65;border-bottom:1px solid var(--line)}
+.rows dt,.rows dd{margin:0;padding:11px 0;border-top:1px solid var(--line)}
+.rows dt{font-weight:700;padding-right:18px}
+.rows dd{color:var(--mute)}
+.rows a{color:var(--blue)}
+.sub3{font:700 14px "Instrument Sans","Noto Sans KR",sans-serif;color:var(--ink);margin:30px 0 8px}
+@media(max-width:640px){.rows{grid-template-columns:minmax(0,1fr)}.rows dd{border-top:0;padding-top:0}}
+</style>
+<section id="notes" class="band panel" role="tabpanel" aria-labelledby="t-notes" hidden>
+ <div class="wrap">
+  <h3 class="sub3" style="margin-top:0">작업 원칙</h3>
+  <dl class="rows">
+   <dt>검증은 코드 안에</dt><dd>10-K 만기표와 재무상태표는 서로 다른 곳에 실려 있습니다. 두 곳의 리스부채가 똑같이 3,027백만 달러인지, 연도별 지급액을 더하면 3,729가 나오는지 페이지가 열릴 때마다 다시 계산합니다. 계산기도 입력값이 바뀔 때마다 상각표를 끝까지 검산합니다.</dd>
+   <dt>AI가 ‘없다’고 해도 다시 찾기</dt><dd>AI는 10-K에 리스 주석이 없다고 답했지만, 실제로는 긴 문서의 앞부분만 읽은 결과였습니다. 연도 표시가 없는 표를 보고 추세를 단정한 적도 있습니다. 그 뒤로는 숫자마다 원문 위치를 직접 찾아 대사 기록 표에 남겼습니다.</dd>
+   <dt>회계기준은 사람이 먼저</dt><dd>같은 리스 비용이라도 US GAAP 운영리스는 매년 똑같이, K-IFRS 1116은 초반에 더 크게 잡힙니다. 기준을 정하지 않고 AI에게 계산을 맡기면 두 숫자가 뒤섞입니다. 그래서 차트에 두 선을 함께 그려 차이가 보이게 했습니다.</dd>
+   <dt>공시와 가정은 따로</dt><dd>10-K에서 가져온 숫자와 직접 넣는 가정(평당 임대료, Rent-Free, Cap rate, 요구수익률)을 나눠 두었습니다. 가정은 시세가 아니라고 밝히고, 민감도 표로 결과가 얼마나 흔들리는지 보여 줍니다.</dd>
+  </dl>
+  <h3 class="sub3">출처</h3>
+  <dl class="rows">
+   <dt>쿠팡 10-K</dt><dd><a href="https://www.sec.gov/Archives/edgar/data/1834584/000183458426000024/cpng-20251231.htm">Coupang, Inc. Form 10-K FY2025 (Note 11 Leases, 재무상태표)</a></dd>
+   <dt>약정 표 원문</dt><dd><a href="https://www.sec.gov/Archives/edgar/data/1834584/000183458426000024/R22.htm">Coupang 10-K FY2025, Commitments and Contingencies</a></dd>
+   <dt>시장 자료</dt><dd><a href="https://mktgdocs.cbre.com/2299/fcb04cf2-2e35-4391-b9b0-b16232f27cfc-1929917219/Seoul_Figures_Q1_2026_KR_(FN).pdf">CBRE Research, Seoul Figures Q1 2026</a></dd>
+   <dt>Press</dt><dd><a href="https://dealsite.co.kr/articles/108196/068032">Dealsite, CBRE Korea appointed as sale advisor for Coupang Mokcheon Logistics Center</a></dd>
+   <dt>수업, 보고서</dt><dd>「생산서비스운영」 남익현 교수님 수업자료 및 본인 보고서 「아마존의 생산관리론적 역량과 공급망 설계 분석」</dd>
+  </dl>
+  <h3 class="sub3">참고</h3>
+  <dl class="rows">
+   <dt>Calculator</dt><dd>계산기는 학습용 단순화 모델. 리스 개시 직접원가, 보증금, 갱신 옵션, 세금은 반영하지 않음. 프리셋의 면적, 임대료, Rent-Free, 수익률은 시세가 아닌 예시 가정.</dd>
+   <dt>상표</dt><dd>coupang 로고와 브랜드 색상은 쿠팡의 상표. 이 페이지는 개인 학습용 포트폴리오이며 쿠팡과 무관함.</dd>
+  </dl>
+ </div>
+</section>
+
+<style>
+.foot{text-align:center;padding:40px 16px 48px;color:#8A949B;font-size:12px;line-height:1.7}
+.foot .dots{display:inline-flex;gap:6px;margin-bottom:10px}
+.foot .dots i{width:6px;height:6px;border-radius:50%}
+.foot .dots i:nth-child(1){background:#894F24}.foot .dots i:nth-child(2){background:#E94B22}.foot .dots i:nth-child(3){background:#FAC000}.foot .dots i:nth-child(4){background:#80BC27}.foot .dots i:nth-child(5){background:#3DACDC}
+.foot .t{font:600 14px "Afacad Flux",sans-serif;color:#6E787F;letter-spacing:.01em}
+</style>
+<footer class="foot">
+ <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="t">One Lease, Two Ledgers</div>
+ <div>© 2026 Seokyeong Lim. All rights reserved.</div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ids=["area","rent","rf","term","esc","ibr","opex","disc","cap"];
+const f1=x=>x.toLocaleString("ko-KR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const f0=x=>Math.round(x).toLocaleString("ko-KR");
+const P={
+ long:{area:10000,rent:35000,rf:1,term:10,esc:2,ibr:6.74,opex:5,disc:6,cap:5,note:"<b>장기 확정 임차</b><br>매수자는 10년 치 임대료가 계약으로 묶여 있어, 단기 임차보다 가격을 뒷받침할 근거가 탄탄합니다.<br>반면 임차인은 10년 치 임대료의 현재가치를 계약하는 날 리스부채로 한꺼번에 떠안아 부채비율이 올라갑니다.<br><span class='ctx'>운영 맥락</span>여러 지역 수요를 한곳에 모아 변동을 줄이는 광역 FC에 가까운 계약입니다."},
+ short:{area:10000,rent:34000,rf:2,term:3,esc:2,ibr:6.5,opex:8,disc:6.5,cap:5.5,note:"<b>단기 임차</b><br>임차인의 리스부채는 더욱 줄어듭니다.<br>반면 매수자는 3년 뒤 재임대 위험을 떠안아, 가치 대부분이 만기 뒤 매각가정에 기댑니다.<br><span class='ctx'>운영 맥락</span>로켓그로스, FBA처럼 외부 판매자 물량을 받는 수요입니다. 물동량에 맞춰 면적을 조정하기 쉬운 짧은 계약과 잘 맞습니다."},
+ cold:{area:8000,rent:62000,rf:3,term:5,esc:1.5,ibr:7,opex:12,disc:7.25,cap:6.25,note:"<b>저온 센터 예시</b><br>명목 임대료가 높아도 Rent-Free가 길면 실질 임대료와 차이가 커집니다.<br>설비 부담과 공실 위험을 반영해 요구수익률과 Cap rate를 높게 잡았습니다.<br><span class='ctx'>운영 맥락</span>고객 가까이 둬야 하는 신선, 당일배송 거점에 가깝습니다(본인 해석)."}
+};
+let m=null;
+
+function inv(R,cash1,g,o,n,k,c){
+ let pvN=0;for(let i=0;i<n;i++)pvN+=R[i]*(1-o)/(1+k)**(i+1);
+ const pvT=cash1*(1+g)**n*(1-o)/c/(1+k)**n;
+ return {pvN,pvT,V:pvN+pvT};
+}
+
+function compute(){
+ const v={};for(const k of ids)v[k]=parseFloat($(k).value)||0;
+ const area=Math.max(100,v.area),rent=Math.max(0,v.rent),rf=Math.max(0,Math.min(11,v.rf));
+ const n=Math.max(1,Math.min(20,Math.round(v.term))),g=v.esc/100,r=Math.max(0.0001,v.ibr/100);
+ const o=Math.max(0,Math.min(0.9,v.opex/100)),k=Math.max(0.005,v.disc/100),c=Math.max(0.005,v.cap/100);
+ const nom1=area*rent*12/1e8,cash1=area*rent*(12-rf)/1e8,effPy=rent*(12-rf)/12;
+ const R=[];for(let t=0;t<n;t++)R.push(cash1*(1+g)**t);
+ let L0=0;R.forEach((x,i)=>{L0+=x/(1+r)**(i+1)});
+ const dep=L0/n,tot=R.reduce((a,b)=>a+b,0),sl=tot/n;
+ let L=L0;const rows=[];
+ R.forEach((x,i)=>{const open=L,int=open*r;L=open+int-x;rows.push({y:i+1,open,int,dep,exp:int+dep,cash:x,close:L})});
+ const iv=inv(R,cash1,g,o,n,k,c);
+ m={area,rent,rf,nom1,cash1,effPy,n,g,o,k,c,R,L0,sl,tot,rows,endL:L,...iv,gi:cash1*(1-o)/iv.V,py:iv.V*10000/area};
+ render();
+}
+
+function render(){
+ const y1=m.rows[0];
+ $("eff").innerHTML=`1년차 명목 임대료 <b class="num">${f1(m.nom1)}억</b><br>Rent-Free 반영 실질 임대료 <b class="num">${f1(m.cash1)}억</b><br>실질 평당 월 임대료 <b class="num">${f0(m.effPy)}원</b>`;
+ $("oL").textContent=f1(m.L0)+"억원";
+ $("oY").textContent=f1(y1.exp)+" vs "+f1(y1.cash);
+ $("oE").innerHTML=`EBITDA +${f1(y1.cash)}억<br><span style="font-weight:500">임대료 → 감가상각비 + 이자</span>`;
+ $("oV").textContent=f1(m.V)+"억원";
+ $("oP").textContent=`평당 ${f0(m.py)}만원`;
+ $("oG").textContent=(m.gi*100).toFixed(2)+"%";
+ const d=(y1.exp/y1.cash-1)*100,sh=m.pvN/m.V*100;
+ $("say").innerHTML=`<dl style="display:contents"><dt class="lt">임차인 장부</dt><dd>계약하는 날 리스부채 <b>${f1(m.L0)}억</b>을 잡습니다. 1년차 비용은 감가상각비와 이자를 합친 ${f1(y1.exp)}억으로, 실제로 내는 임대료 ${f1(y1.cash)}억보다 <b>${f1(Math.abs(d))}%</b> ${d>=0?"많습니다":"적습니다"}.</dd><dt class="lb">매수자 장부</dt><dd>자산가치 ${f1(m.V)}억 가운데 남은 ${m.n}년 계약이 보장하는 돈은 <b>${f1(sh)}%</b>입니다. 나머지 ${f1(100-sh)}%는 만기 뒤 매각 가정에 달려 있습니다.</dd><dt>입장 차이</dt><dd>계약이 길수록 매수자는 보장받는 몫이 늘어 유리하고, 임차인은 리스부채가 불어나 부담이 커집니다.</dd></dl>`;
+ const sp=$("split").children;sp[0].style.width=sh+"%";sp[1].style.width=(100-sh)+"%";
+ $("splitTxt").innerHTML=`<span style="color:var(--blue);font-weight:700">■</span> 계약 임대료 몫 ${f1(m.pvN)}억 (${f1(sh)}%)<br><span style="color:color-mix(in srgb,var(--blue) 35%,transparent);font-weight:700">■</span> 만기 뒤 매각가정 몫 ${f1(m.pvT)}억 (${f1(100-sh)}%)`;
+ const sumE=m.rows.reduce((a,b)=>a+b.exp,0);
+ const ck=[[Math.abs(m.endL)<1e-6,"만기 리스부채 잔액 0, 전액 상각"],[Math.abs(sumE-m.tot)<1e-6,`총 회계비용 ${f1(sumE)} = 총 현금 임대료 ${f1(m.tot)}억 (시점만 다름)`]];
+ $("chk").innerHTML=ck.map(([ok,t])=>`<li class="${ok?"":"bad"}">${t}</li>`).join("");
+ $("amort").innerHTML="<thead><tr><th>연도</th><th>기초 부채</th><th>이자</th><th>감가상각</th><th>K-IFRS 비용</th><th>현금 임대료</th><th>기말 부채</th></tr></thead><tbody>"+m.rows.map(r=>`<tr><td>${r.y}년차</td><td class="num">${f1(r.open)}</td><td class="num">${f1(r.int)}</td><td class="num">${f1(r.dep)}</td><td class="num">${f1(r.exp)}</td><td class="num">${f1(r.cash)}</td><td class="num">${f1(Math.max(0,r.close))}</td></tr>`).join("")+"</tbody>";
+ sens();draw();
+}
+
+function sens(){
+ const bd=m.k*100,bc=m.c*100;
+ const ds=[-1,-.5,0,.5,1].map(x=>Math.max(.5,+(bd+x).toFixed(2))),cs=[-.5,-.25,0,.25,.5].map(x=>Math.max(.5,+(bc+x).toFixed(2)));
+ let h="<thead><tr><th>요구수익률 \\ Cap</th>"+cs.map(c=>`<th class="num">${c.toFixed(2)}%</th>`).join("")+"</tr></thead><tbody>";
+ ds.forEach((d,ri)=>{h+=`<tr><th class="num">${d.toFixed(2)}%</th>`;cs.forEach((c,ci)=>{const x=inv(m.R,m.cash1,m.g,m.o,m.n,d/100,c/100);h+=`<td class="${ri===2&&ci===2?"base":""}" data-d="${d}" data-c="${c}"><b>${f1(x.V)}억</b><small>${f0(x.V*10000/m.area)}만</small></td>`});h+="</tr>"});
+ $("st").innerHTML=h+"</tbody>";
+}
+$("st").addEventListener("click",e=>{const td=e.target.closest("td[data-d]");if(!td)return;$("disc").value=td.dataset.d;$("cap").value=td.dataset.c;custom();compute()});
+
+const s=$("sv"),tip=$("tip");
+function draw(){
+ if(!m)return;const W=s.clientWidth,H=s.clientHeight;if(W<=0||H<=0)return;
+ const n=m.n,ml=W<520?36:46,mr=12,mt=18,mb=26,pw=W-ml-mr,ph=H-mt-mb;
+ const mx=Math.max(...m.rows.map(r=>Math.max(r.exp,r.cash)),m.sl)*1.14;
+ const st=10**Math.floor(Math.log10(mx/4)),tk=Math.ceil(mx/4/st)*st;
+ const Y=v=>mt+ph-v/mx*ph,bw=pw/n,X=i=>ml+bw*i+bw/2;
+ let h="";
+ for(let v=0;v<=mx;v+=tk)h+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end">${f0(v)}</text>`;
+ const gap=Math.min(8,bw*.28);
+ m.rows.forEach((r,i)=>{const x=ml+bw*i+gap/2,w=Math.max(3,bw-gap),y=Y(r.cash),rad=Math.min(4,w/2);
+  h+=`<path d="M${x},${Y(0)}V${y+rad}q0,-${rad} ${rad},-${rad}h${w-2*rad}q${rad},0 ${rad},${rad}V${Y(0)}Z" fill="var(--blue)"/>`;
+  if(W>=520||n<=6||i%2===0)h+=`<text x="${X(i)}" y="${H-7}" text-anchor="middle">${r.y}년</text>`});
+ h+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(m.sl)}" y2="${Y(m.sl)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/>`;
+ h+=`<polyline fill="none" stroke="var(--red)" stroke-width="2.5" points="${m.rows.map((r,i)=>X(i)+","+Y(r.exp)).join(" ")}"/>`;
+ m.rows.forEach((r,i)=>{h+=`<circle cx="${X(i)}" cy="${Y(r.exp)}" r="4.5" fill="var(--red)" stroke="var(--card)" stroke-width="2"/>`});
+ h+=`<text x="${X(0)+8}" y="${Math.max(13,Y(m.rows[0].exp)-9)}" style="fill:var(--ink)">1년차 비용 ${f1(m.rows[0].exp)}</text>`;
+ m.rows.forEach((r,i)=>{h+=`<rect data-i="${i}" x="${ml+bw*i}" y="${mt}" width="${bw}" height="${ph}" fill="transparent"/>`});
+ s.innerHTML=h;
+}
+const ro=new ResizeObserver(draw);ro.observe(s);
+s.addEventListener("pointermove",e=>{const i=e.target.dataset?.i;if(i==null||!m){tip.style.display="none";return}
+ const r=m.rows[+i],b=s.getBoundingClientRect();
+ tip.textContent=`${r.y}년차, 현금 ${f1(r.cash)}억, K-IFRS ${f1(r.exp)}억, 정액 ${f1(m.sl)}억`;
+ tip.style.display="block";tip.style.left=Math.max(4,Math.min(e.clientX-b.left+12,b.width-tip.offsetWidth-4))+"px";tip.style.top=Math.max(4,e.clientY-b.top-36)+"px"});
+s.addEventListener("pointerleave",()=>{tip.style.display="none"});
+
+function custom(){document.querySelectorAll("[data-p]").forEach(b=>b.classList.remove("on"));$("note").innerHTML="<b>직접 입력</b><br>입력한 조건으로 계산 중입니다. 위 버튼을 누르면 예시 계약으로 돌아갑니다."}
+function preset(key){const p=P[key];for(const id of ids)$(id).value=p[id];document.querySelectorAll("[data-p]").forEach(b=>b.classList.toggle("on",b.dataset.p===key));$("note").innerHTML=p.note;compute()}
+document.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>preset(b.dataset.p)));
+$("f").addEventListener("input",()=>{custom();compute()});
+$("f").addEventListener("submit",e=>e.preventDefault());
+
+const mat=[["2026",721],["2027",683],["2028",602],["2029",515],["2030",408],["2031 이후",800]];
+const TOT=3729,INT=702,LIAB=3027,CUR=545,LT=2482;
+const mmx=Math.max(...mat.map(d=>d[1]));
+$("mat").innerHTML=mat.map(([y,v],i)=>`<div class="row"><span>${y}</span><div class="bar${i<3?" r":""}" style="width:${v/mmx*100}%"></div><span class="v num">${f0(v)}</span></div>`).join("")+`<p class="small mute" style="margin:8px 0 0">빨간 막대: 2026~2028년, 합계 ${f0(721+683+602)} (${f1((721+683+602)/TOT*100)}%)</p>`;
+const rou=[["2021",1375],["2022",1405],["2023",1601],["2024",2016],["2025",2765]],rmx=Math.max(...rou.map(d=>d[1]));
+$("rou").innerHTML=rou.map(([y,v])=>`<div class="row"><span>${y}</span><div class="bar" style="width:${v/rmx*100}%"></div><span class="v num">${f0(v)}</span></div>`).join("");
+const sumM=mat.reduce((a,d)=>a+d[1],0);
+const au=[
+ ["리스 주석 위치","‘10-K에 리스 주석이 없음’으로 답함. 긴 문서의 앞부분만 읽은 결과","문서 후반부 Note 11 Leases에서 잔여기간 5.9년, 할인율 6.74% 확인","정정",false],
+ ["사용권자산 추이","연도 표시 없는 요약표에서 숫자만 뽑아 증가 추세로 단정","재무상태표 열 순서(FY2025 → FY2021) 확인 후 2021년 1,375 → 2025년 2,765 확정","정정",false],
+ ["리스 범위","리스부채 전체를 물류센터 임차로 해석","Note 11: 차량, 창고, 데이터센터, 사무실 포함. 물류센터만 따로 공시하지 않음","범위 문구 추가",false],
+ ["지급 약정 표","2차 출처(edgar.tools) 요약에서 추출","SEC 원문 Commitments 표와 대조, 연도별 금액 동일","일치",true],
+ ["지급 약정 합계","-",`연도별 합계 ${f0(sumM)} = 공시 총액 ${f0(TOT)}`,sumM===TOT?"일치":"차이",sumM===TOT],
+ ["현재가치 할인","-",`${f0(TOT)} - 이자 ${f0(INT)} = 리스부채 ${f0(LIAB)}`,TOT-INT===LIAB?"일치":"차이",TOT-INT===LIAB],
+ ["재무상태표 일치","-",`유동 ${CUR} + 비유동 ${f0(LT)} = ${f0(LIAB)}, 주석 금액과 같음`,CUR+LT===LIAB?"일치":"차이",CUR+LT===LIAB]
+];
+$("audit").innerHTML=au.map(([a,b,c,r,ok])=>`<tr><td>${a}</td><td>${b}</td><td>${c}</td><td class="${ok?"ok":"fix"}">${r}</td></tr>`).join("");
+
+
+const tabs=[...document.querySelectorAll('[role=tab]')],names=tabs.map(t=>t.getAttribute('aria-controls'));
+function show(name,focus){
+ if(!names.includes(name))name="calc";
+ tabs.forEach(t=>{const on=t.getAttribute('aria-controls')===name;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$(t.getAttribute('aria-controls')).hidden=!on;if(on&&focus)t.focus()});
+ const bar=document.querySelector('.tabbar'),y=bar.getBoundingClientRect().top+scrollY-60;
+ if(scrollY>y)scrollTo({top:y});
+ if(name==="calc")requestAnimationFrame(draw);
+}
+tabs.forEach((t,i)=>{
+ t.addEventListener('click',()=>{const n=t.getAttribute('aria-controls');if(location.hash!=="#"+n)history.replaceState(null,"","#"+n);show(n)});
+ t.addEventListener('keydown',e=>{let j=null;if(e.key==="ArrowRight")j=(i+1)%tabs.length;if(e.key==="ArrowLeft")j=(i-1+tabs.length)%tabs.length;if(e.key==="Home")j=0;if(e.key==="End")j=tabs.length-1;if(j!=null){e.preventDefault();tabs[j].click();tabs[j].focus()}});
+});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1)||"calc");
+preset("long");
+}
+</script>
+</body>
+</html>
